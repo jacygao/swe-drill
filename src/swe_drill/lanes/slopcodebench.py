@@ -4,9 +4,10 @@ does.
 
 Each copy's agent phase reaches PyPI as well as the agent's own hosts, since
 most of the problems' solutions install packages. Every step is graded by its
-own test.sh, in a separate verifier, on the step's /app, which is what the
-task-level `[verifier] environment_mode` every lane sets gives each step that
-sets no mode of its own.
+own test.sh in the agent's sandbox, as Harbor grades a step when neither it nor
+its task sets a verifier mode. The tasks are written for that: what the agent
+installs is still there for the tests, and test.sh compares each step's
+scb-check scores with the step before's, which it keeps in the sandbox.
 """
 
 import re
@@ -97,7 +98,7 @@ def rewrite(task: Path, toml: bytes) -> dict[str, bytes]:
 
     Raises LaneError naming the task when revision 4 has no such task, or its
     checkpoints are not that revision's, when the task sets its agent's network
-    itself, when a step sets a verifier mode or environment of its own, or when
+    itself, when the task or a step sets a verifier mode or environment, or when
     its image installs scb-check other than once, at SCB_CHECK exactly.
     """
     _check_scb_check(task)
@@ -106,6 +107,12 @@ def rewrite(task: Path, toml: bytes) -> dict[str, bytes]:
     if not isinstance(agent, dict) or "network_mode" in agent or "allowed_hosts" in agent:
         raise LaneError(
             f"{task / 'task.toml'}: sets the agent's network, which the slopcodebench lane sets itself"
+        )
+    verifier = original.get("verifier", {})
+    if not isinstance(verifier, dict) or "environment_mode" in verifier or "environment" in verifier:
+        raise LaneError(
+            f"{task / 'task.toml'}: sets a verifier mode or environment, but the lane grades every"
+            " step in the agent's sandbox"
         )
     declared = CHECKPOINTS.get(task.name)
     steps = original.get("steps", [])
@@ -122,8 +129,7 @@ def rewrite(task: Path, toml: bytes) -> dict[str, bytes]:
         if "environment_mode" in verifier or "environment" in verifier:
             raise LaneError(
                 f"{task / 'task.toml'}: step {step.get('name')!r} sets a verifier mode or environment"
-                " of its own, but the lane grades every step in a separate verifier from the task's"
-                " environment"
+                " of its own, but the lane grades every step in the agent's sandbox"
             )
     if toml.count(_NO_NETWORK) != 1:
         raise LaneError(f"{task / 'task.toml'}: the lane cannot find where it closed the agent's network")

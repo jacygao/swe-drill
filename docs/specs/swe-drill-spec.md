@@ -96,8 +96,10 @@ workspace holds. Its `model.patch` is still the whole change from the trial's
 starting tree, and its `step.patch` is that step's own change, from that
 commit.
 
-The trial's result comes from Harbor's separate verifier, a fresh sandbox
-Harbor starts in the same agent job once the agent's sandbox has stopped.
+On `rebench` and `atlas-rf`, the trial's result comes from Harbor's separate
+verifier, a fresh sandbox Harbor starts in the same agent job once the agent's
+sandbox has stopped. On `slopcodebench`, each step is graded in the agent's
+sandbox once its agent phase ends.
 
 ### Capturing the patch
 
@@ -113,10 +115,10 @@ the run ends.
 
 ### Grading
 
-Harbor grades each trial in its separate verifier: a fresh sandbox built from
-the task's own `Dockerfile`, which it starts in the same agent job once the
-agent's sandbox has stopped. That sandbox holds nothing of the agent's but
-`/logs/artifacts/`, and on `slopcodebench` the step's `/app`. SWE-drill's verifier applies the `model.patch` there
+On `rebench` and `atlas-rf`, Harbor grades each trial in its separate
+verifier: a fresh sandbox built from the task's own `Dockerfile`, which it
+starts in the same agent job once the agent's sandbox has stopped. That sandbox
+holds nothing of the agent's but `/logs/artifacts/`. SWE-drill's verifier applies the `model.patch` there
 in the workspace, found as the trial found it, puts every test file back as the
 image held it, and runs the task's own `test.sh` there, unchanged. That reward
 is the trial's result. On `rebench` the agent job passes
@@ -124,14 +126,14 @@ is the trial's result. On `rebench` the agent job passes
 `--verifier swe_drill.judge:JudgedVerifier`, which grades the same way and then
 runs the task's rubric judge on the host, as its lane describes. On
 `slopcodebench` it passes no verifier, and each step's own `test.sh` grades the
-step's `/app`, as its lane describes.
+step in the agent's sandbox, as its lane describes.
 
 Applying the patch changes the working tree alone, so `test.sh` finds the
 change uncommitted, with `HEAD` at the base. All of the patch applies or none
 of it does.
 
-A harness cannot change its result by changing the sandbox it worked in, because
-the grading happens in another.
+On `rebench` and `atlas-rf`, a harness cannot change its result by changing the
+sandbox it worked in, because the grading happens in another.
 
 The verifier reads the sandbox's starting tree before applying the patch. After
 applying it, it restores from that tree each test file the patch edited,
@@ -436,9 +438,9 @@ arms by the share of trials that resolve.
 Each lane is a directory of copies of its tasks, built from the download that
 its key in `swe-drill.toml` names. Each task's image is built from the `Dockerfile`
 in its `environment/`, and the build downloads from the network. The agent
-works in the image's `WORKDIR`. Each copy's `task.toml` adds
-`[verifier] environment_mode = "separate"`, and every trial is graded in a
-sandbox of its own.
+works in the image's `WORKDIR`. Each `rebench` and `atlas-rf` copy's
+`task.toml` adds `[verifier] environment_mode = "separate"`, and every trial is
+graded in a sandbox of its own.
 
 ### `rebench`
 
@@ -545,22 +547,22 @@ agent timeout of 7200 seconds and a verifier timeout of 3600 for each step. A
 step whose verifier gives no `core_pass_rate` or `strict_pass_rate` ends the
 task.
 
-Each step is graded in a separate verifier, on the `/app` Harbor collects once
-the step's agent has finished, less its `.git`, virtual environments and
-caches. The step's own `test.sh` runs that step's tests and every earlier
-step's, then measures the code with the `scb-check` the image installs.
+Each step is graded in the agent's sandbox once the step's agent has finished,
+with whatever the agent installed there. The step's own `test.sh` runs that
+step's tests and every earlier step's, then measures the code with the
+`scb-check` the image installs.
 `verifier/reward.json` holds the step's scores:
 
 ```json
 { "core_pass_rate": 1.0, "isolated_pass_rate": 0.92, "strict_pass_rate": 0.75, "verbosity": 0.12, "erosion": 0.31, "verbosity_increased": 0.0, "erosion_increased": 0.0, "step_has_prior": 0.0 }
 ```
 
-`verbosity_increased`, `erosion_increased` and `step_has_prior` are 0 in every
-step, since each step's verifier starts with no earlier step's scores.
+`verbosity_increased` and `erosion_increased` are 1 where the score rose from
+the step before, and `step_has_prior` is 1 in every step after the first.
 
 A task revision 4 does not have, or whose checkpoints are not that revision's,
-is refused. So is one with a step that sets a verifier mode or environment of
-its own, or whose image installs `scb-check` other than once, at 0.1.3.
+is refused. So is one whose `[verifier]` or any step's sets a verifier mode or
+environment, or whose image installs `scb-check` other than once, at 0.1.3.
 
 ### Network
 

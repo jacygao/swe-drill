@@ -77,15 +77,9 @@ async def make_workspace(env: BaseEnvironment) -> str:
         f' && [ -z "$(ls -A {quoted})" ]'
     )
     if empty.return_code == 0:
-        # Git refuses a repository in a directory another user owns, as an
-        # image's WORKDIR often is, to this user and to the agent alike. Owning
-        # the empty directory ends that for every git, even one that reads no
-        # global config, as squiz's commits do. Where this user cannot take it,
-        # the global config marks it safe instead.
         await _run(
             env,
-            f"{{ [ -O {quoted} ] || chown \"$(id -u):$(id -g)\" {quoted} 2>/dev/null"
-            f" || git config --global --add safe.directory {quoted} 2>&1; }}"
+            f"{_own(quoted)}"
             f" && git -C {quoted} init -q 2>&1"
             f" && git -C {quoted} {_COMMIT} --allow-empty -m 'Empty workspace' 2>&1",
         )
@@ -97,11 +91,34 @@ async def commit_workspace(env: BaseEnvironment, workspace: str) -> None:
     Commit everything the workspace holds that git does not ignore, so the
     next step of a task starts on a commit of the step before.
 
-    Raises WorkspaceError when git cannot.
+    A verifier that graded the step before in this sandbox may have handed the
+    workspace to another user, so this user first takes it back, as
+    `make_workspace` takes an empty one. Raises WorkspaceError when git cannot.
     """
-    git = f"git -C {shlex.quote(workspace)}"
+    quoted = shlex.quote(workspace)
+    git = f"git -C {quoted}"
     # Empty when the step before changed nothing, so every step still starts on a commit of its own.
-    await _run(env, f"{git} add -A 2>&1 && {git} {_COMMIT} --allow-empty -m 'Start of step' 2>&1")
+    await _run(
+        env,
+        f"{_own(quoted, recursive=True)} && {git} add -A 2>&1"
+        f" && {git} {_COMMIT} --allow-empty -m 'Start of step' 2>&1",
+    )
+
+
+def _own(quoted: str, recursive: bool = False) -> str:
+    """
+    A command making the directory one git lets this user, and the agent, use.
+
+    Git refuses a repository in a directory another user owns, even to a git
+    that reads no global config, as squiz's commits do, so this user takes the
+    directory, and with `recursive` all it holds. Where it cannot, the global
+    config marks the directory safe instead.
+    """
+    flag = "-R " if recursive else ""
+    return (
+        f"{{ [ -O {quoted} ] || chown {flag}\"$(id -u):$(id -g)\" {quoted} 2>/dev/null"
+        f" || git config --global --add safe.directory {quoted} 2>&1; }}"
+    )
 
 
 async def read_base(env: BaseEnvironment, workspace: str) -> str:

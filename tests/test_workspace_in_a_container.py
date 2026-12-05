@@ -12,7 +12,14 @@ import subprocess
 import pytest
 
 from conftest import require_docker
-from swe_drill.workspace import WorkspaceError, find_workspace, make_workspace, read_base, read_start_tree
+from swe_drill.workspace import (
+    WorkspaceError,
+    commit_workspace,
+    find_workspace,
+    make_workspace,
+    read_base,
+    read_start_tree,
+)
 
 # node:24 has git and bash. /app and /testbed exist too, so looking for either
 # is caught.
@@ -82,3 +89,22 @@ def test_an_empty_workdir_another_user_owns_becomes_a_repository_git_will_use(co
         )
     )
     assert isolated.return_code == 0, isolated.stdout
+
+
+@pytest.mark.parametrize("container_image", ["app"], indirect=True)
+def test_a_later_step_commits_a_workspace_a_verifier_handed_to_another_user(container_environment):
+    workspace = asyncio.run(make_workspace(container_environment))
+    start = asyncio.run(read_base(container_environment, workspace))
+    # As a SlopCodeBench test.sh does in the agent's sandbox, before running the tests as its own user.
+    handed = asyncio.run(container_environment.exec("echo code > main.py && chown -R node:node /app", cwd="/app"))
+    assert handed.return_code == 0, handed.stdout
+
+    asyncio.run(commit_workspace(container_environment, workspace))
+
+    assert asyncio.run(read_base(container_environment, workspace)) != start
+    isolated = asyncio.run(
+        container_environment.exec(
+            "GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1 git status --porcelain 2>&1", cwd="/app"
+        )
+    )
+    assert (isolated.return_code, isolated.stdout or "") == (0, ""), "the agent's own git cannot use the workspace"

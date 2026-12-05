@@ -1102,7 +1102,7 @@ def make_slopcodebench(
     return root
 
 
-def test_a_slopcodebench_copy_reaches_pypi_and_grades_every_step_in_a_separate_verifier(tmp_path: Path):
+def test_a_slopcodebench_copy_reaches_pypi_and_grades_every_step_in_the_agents_sandbox(tmp_path: Path):
     source = make_slopcodebench(tmp_path / "slopcodebench", ["cfgpipe"])
 
     built = lanes.build(lanes.SLOPCODEBENCH, source, tmp_path / "lanes")
@@ -1114,7 +1114,7 @@ def test_a_slopcodebench_copy_reaches_pypi_and_grades_every_step_in_a_separate_v
         "network_mode": "allowlist",
         "allowed_hosts": ["pypi.org", "files.pythonhosted.org"],
     }
-    assert copied["verifier"] == {"timeout_sec": 3600.0, "environment_mode": "separate"}
+    assert copied["verifier"] == {"timeout_sec": 3600.0}, "Harbor grades a step with no verifier mode in the agent's sandbox"
     assert copied["steps"] == original["steps"], "a step's own settings changed"
     assert {key: value for key, value in copied.items() if key not in ("agent", "verifier")} == {
         key: value for key, value in original.items() if key not in ("agent", "verifier")
@@ -1165,6 +1165,22 @@ def test_a_slopcodebench_step_that_sets_its_own_verifier_mode_is_refused_naming_
         lanes.build(lanes.SLOPCODEBENCH, source, tmp_path / "lanes")
 
     assert "cfgpipe" in str(raised.value) and "checkpoint_1" in str(raised.value)
+
+
+@pytest.mark.parametrize(
+    "verifier_line",
+    ['environment_mode = "shared"', 'environment_mode = "separate"', "environment = { cpus = 2 }"],
+)
+def test_a_slopcodebench_task_that_sets_its_own_verifier_mode_or_environment_is_refused_naming_it(
+    tmp_path: Path, verifier_line
+):
+    toml = SCB_TOML.replace("[verifier]\ntimeout_sec = 3600.0\n", f"[verifier]\ntimeout_sec = 3600.0\n{verifier_line}\n")
+    source = make_slopcodebench(tmp_path / "slopcodebench", ["cfgpipe"], toml=toml)
+
+    with pytest.raises(LaneError) as raised:
+        lanes.build(lanes.SLOPCODEBENCH, source, tmp_path / "lanes")
+
+    assert "cfgpipe" in str(raised.value) and "verifier" in str(raised.value)
 
 
 @pytest.mark.parametrize("steps", [5, 7])
