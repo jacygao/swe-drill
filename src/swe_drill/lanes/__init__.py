@@ -32,7 +32,7 @@ LANES = (REBENCH, ATLAS_RF, SLOPCODEBENCH)
 LANE_MODULES = {REBENCH: rebench, ATLAS_RF: atlas_rf, SLOPCODEBENCH: slopcodebench}
 
 # The lanes whose trials Harbor grades in a sandbox of their own, in the agent job.
-SEPARATE_VERIFIER = (REBENCH, ATLAS_RF, SLOPCODEBENCH)
+SEPARATE_VERIFIER = (REBENCH, ATLAS_RF)
 
 
 def check_lane(lane: str) -> None:
