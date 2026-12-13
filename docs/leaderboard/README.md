@@ -16,6 +16,7 @@ resolved rate, as `swe-drill leaderboard --lane rebench` does.
 |---|---|---|---|---|---:|---:|---:|---:|---:|---:|
 | `copilot-opus` | Copilot CLI 1.0.107 | Default | claude-opus-5.5, effort high | 2026-11-16, 2026-11-16, 2026-11-16 | 3 | 69% ±8 | 80% @3 | 8 | $118.39 | 22.0 h |
 | `claude-opus` | Claude Code 2.1.311 | Default | claude-opus-5-5, effort high | 2026-11-09, 2026-11-11 | 2 | 66% ±9 | 70% @2 | 5 | $120.40 | 17.3 h |
+| `copilot-gemini-4-hydrogen` | Copilot CLI 1.0.107 | Default | gemini-4-hydrogen, effort high | 2026-12-13, 2026-12-13, 2026-12-13 | 3 | 66% ±8 | 74% @3 | 2 | $171.85 | 29.4 h |
 | `copilot-sonnet` | Copilot CLI 1.0.107 | Default | claude-sonnet-5.5, effort high | 2026-11-15, 2026-11-15, 2026-11-15 | 3 | 65% ±8 | 75% @3 | 1 | $35.76 | 13.1 h |
 | `squiz-gpt-6.1-sol` | Copilot CLI 1.0.107 | Peer review by squiz 0.3.2, claude-sonnet-5.5 reviewer at effort high | gpt-6.1-sol, effort high | 2026-11-15, 2026-11-15, 2026-11-15 | 3 | 64% ±8 | 72% @3 | 3 | $63.82 | 18.8 h |
 | `copilot-fusion-high` | Copilot CLI 1.0.107 | Default | Fusion, tier high | 2026-11-14, 2026-11-14, 2026-11-14 | 3 | 63% ±9 | 69% @3 | 4 | $31.92 | 16.8 h |
@@ -26,6 +27,7 @@ resolved rate, as `swe-drill leaderboard --lane rebench` does.
 |---|---|---|---|---:|
 | `copilot-opus` | `20261116T203211Z-1`, `20261116T203507Z-1`, `20261116T203832Z-1` | Docker on Azure VMs | version 1.0.107, effort high | 9.5 min, 9.4 min, 9.0 min |
 | `claude-opus` | `20261109T002622Z-1`, `20261111T060421Z-1` | Modal | version 2.1.311, effort high | 5.6 min, 5.8 min |
+| `copilot-gemini-4-hydrogen` | `20261213T080903Z-1`, `20261213T081214Z-1`, `20261213T081536Z-1` | Docker on Azure VMs | version 1.0.107, effort high | 14.3 min, 14.4 min, 14.3 min |
 | `copilot-sonnet` | `20261115T213917Z-1`, `20261115T214236Z-1`, `20261115T214539Z-1` | Docker on Azure VMs | version 1.0.107, effort high | 4.0 min, 4.1 min, 3.9 min |
 | `squiz-gpt-6.1-sol` | `20261115T114014Z-1`, `20261115T114339Z-1`, `20261115T114642Z-1` | Docker on Azure VMs | version 1.0.107, effort high, `squiz_version` 0.3.2, `reviewer_model` claude-sonnet-5.5, `reviewer_effort` high | 8.1 min, 7.6 min, 7.7 min |
 | `copilot-fusion-high` | `20261114T124819Z-1`, `20261114T125147Z-1`, `20261114T125449Z-1` | Docker on Azure VMs | version 1.0.107, `fusion_tier` high | 5.2 min, 5.5 min, 5.4 min |
@@ -54,7 +56,7 @@ resolved rate, as `swe-drill leaderboard --lane rebench` does.
   with 17 trials timed out.
 - **Every Copilot arm's runs ran three at a time, one Azure region each.** Copilot CLI never started on 12 of
   `copilot-fusion`'s trials, refused by Copilot's model router or out of time
-  in setup, and those 12 ran again on a fresh VM. The other five arms' runs
+  in setup, and those 12 ran again on a fresh VM. The other six arms' runs
   started three minutes apart, and none of their trials needed running again.
 - **A trial whose grading stopped before any test ran was graded once more,
   from the same patch.** Four had: `copilot-gpt-6.1-sol`'s
@@ -76,13 +78,17 @@ resolved rate, as `swe-drill leaderboard --lane rebench` does.
 - **`copilot-opus`'s eight timed-out trials recorded no cost,** two in each of
   the first two runs and four in the third, and its cost per run leaves them
   out.
+- **One of `copilot-gemini-4-hydrogen`'s two timed-out trials passed its
+  tests.** It is `astral-sh__ruff-25567` in the third run, and it counts as
+  resolved. It recorded no cost, and its cost per run leaves it out.
 - **squiz's review stopped short on seven `squiz-gpt-6.1-sol` trials,** two or
   three a run, each because squiz took the lock on its state file only after
   its deadline had passed. Their patches were graded as they stood.
-- **Eleven trials of `squiz-gpt-6.1-sol`, `copilot-sonnet` and
-  `copilot-opus` have no test result, and count as unresolved.** They are
-  `apache__pulsar-25953` in all three runs of each arm, and
-  `apache__hugegraph-3037` in squiz's first and third. They were not graded
+- **Twelve trials of `squiz-gpt-6.1-sol`, `copilot-sonnet`, `copilot-opus`
+  and `copilot-gemini-4-hydrogen` have no test result, and count as
+  unresolved.** They are `apache__pulsar-25953` in all three runs of the first
+  three arms and in Gemini's first, and `apache__hugegraph-3037` in squiz's
+  first and third. They were not graded
   again.
 
 ## How to read the columns

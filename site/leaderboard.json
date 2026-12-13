@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-26",
+  "updated": "2026-12-13",
   "rebench": {
     "title": "rebench",
     "about": "SWE-rebench’s July 2026 snapshot: 108 GitHub issues from open-source repositories, each graded by its own hidden tests. Every arm runs the same tasks, graded the same way.",
@@ -44,7 +44,7 @@
           "Ranks first, though every other arm’s interval overlaps its own, so the lead is not settled.",
           "It solved 6 tasks that no other arm solved in any run, the most of any arm.",
           "It was the least consistent: 24 tasks went its way in some runs but not all, which lifts its pass@3 to 80%, 11 points above its rate.",
-          "At $118 a run and a median of 1.2M tokens a trial, it is the costliest Copilot arm, and 8 of its trials hit the time limit."
+          "It cost $118 a run, at a median of 1.2M tokens a trial, and 8 of its trials hit the time limit, the most of any arm."
         ]
       },
       {
@@ -52,7 +52,7 @@
         "agent": "Claude Code 2.1.311",
         "harness": "Default",
         "model": "claude-opus-5-5, effort high",
-        "rate": 0.66,
+        "rate": 0.662,
         "margin": 0.09,
         "pass": 0.7,
         "timedOut": 5,
@@ -81,7 +81,50 @@
           "Only 9 tasks changed outcome between its two runs, the fewest of any arm, though it had one run fewer in which to change.",
           "It ran twice on Modal, where every other arm ran three times on Docker on Azure.",
           "It never solved tursodatabase__turso-7117, which every other arm solved."
-        ]
+        ],
+        "label": "right"
+      },
+      {
+        "name": "copilot-gemini-4-hydrogen",
+        "agent": "Copilot CLI 1.0.107",
+        "harness": "Default",
+        "model": "gemini-4-hydrogen, effort high",
+        "rate": 0.6605,
+        "margin": 0.0833,
+        "pass": 0.7407,
+        "timedOut": 2,
+        "cost": 171.85,
+        "hours": 29.4,
+        "tokens": 6258000,
+        "where": "Docker · Azure",
+        "params": "version 1.0.107, effort high",
+        "runs": [
+          {
+            "job": "20261213T080903Z-1",
+            "date": "2026-12-13",
+            "where": "Docker on Azure, Australia East",
+            "median": 14.3
+          },
+          {
+            "job": "20261213T081214Z-1",
+            "date": "2026-12-13",
+            "where": "Docker on Azure, New Zealand North",
+            "median": 14.4
+          },
+          {
+            "job": "20261213T081536Z-1",
+            "date": "2026-12-13",
+            "where": "Docker on Azure, Korea Central",
+            "median": 14.3
+          }
+        ],
+        "note": "The three runs ran at once, one Azure region each, and no trial needed running again. Two trials timed out. astral-sh__ruff-25567's, in the third run, still passed its tests; it recorded no cost, and the cost per run leaves it out. apache__pulsar-25953 has no test result in the first run, and counts as unresolved.",
+        "takeaways": [
+          "Third, 3 points behind copilot-opus, and at $171.85 a run the costliest arm, 45% more than copilot-opus.",
+          "It used a median of 6.3M tokens a trial, five times copilot-opus’s 1.2M, and its median trial took 14.3 minutes, the longest of any arm.",
+          "It solved no task alone, and never solved marimo-team__marimo-9766, which every other arm solved."
+        ],
+        "label": "below"
       },
       {
         "name": "copilot-sonnet",
@@ -119,8 +162,8 @@
         ],
         "note": "The three runs ran at once, one Azure region each, and no trial needed running again. apache__pulsar-25953 has no test result in any of the three runs, and counts as unresolved. Its three runs on a PC, which resolved 64%, are left out.",
         "takeaways": [
-          "Third, 4 points behind copilot-opus for under a third of its cost.",
-          "4 tasks went to it alone, and 4 that every other arm solved went past it.",
+          "Fourth, 4 points behind copilot-opus for under a third of its cost.",
+          "2 tasks went to it alone, and 4 that every other arm solved went past it.",
           "It used the fewest tokens of any arm, a median of 651k a trial."
         ]
       },
@@ -302,14 +345,15 @@
       ]
     },
     "scatter": {
-      "maxCost": 130,
+      "maxCost": 200,
       "yLo": 0.6,
       "ySpan": 0.12,
       "xTicks": [
         0,
-        40,
-        80,
-        120
+        50,
+        100,
+        150,
+        200
       ],
       "yLabels": [
         "72%",

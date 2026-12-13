@@ -192,10 +192,7 @@
      "woodpecker-ci__woodpecker-6623"
     ]
    },
-   "only": [
-    "apache__pulsar-25953",
-    "stablyai__orca-1934"
-   ],
+   "only": [],
    "missed": [
     "tursodatabase__turso-7117"
    ],
@@ -235,6 +232,127 @@
      {
       "task": "nearai__ironclaw-3694",
       "value": 50.0
+     }
+    ]
+   },
+   "models": null
+  },
+  "copilot-gemini-4-hydrogen": {
+   "runs": [
+    {
+     "job": "20261213T080903Z-1",
+     "resolved": 70,
+     "trials": 108,
+     "timedOut": 1,
+     "credits": 17335
+    },
+    {
+     "job": "20261213T081214Z-1",
+     "resolved": 72,
+     "trials": 108,
+     "timedOut": 0,
+     "credits": 17304
+    },
+    {
+     "job": "20261213T081536Z-1",
+     "resolved": 72,
+     "trials": 108,
+     "timedOut": 1,
+     "credits": 16916
+    }
+   ],
+   "tasks": {
+    "always": 64,
+    "sometimes": [
+     "HKUDS__nanobot-4129",
+     "Soju06__codex-lb-744",
+     "agno-agi__agno-8148",
+     "apache__pulsar-25953",
+     "astral-sh__ruff-25567",
+     "cloudflare__vinext-1574",
+     "cloudflare__vinext-1837",
+     "fallow-rs__fallow-821",
+     "floci-io__floci-1032",
+     "floci-io__floci-1235",
+     "microsoft__apm-1553",
+     "nesquena__hermes-webui-3069",
+     "raullenchai__Rapid-MLX-426",
+     "stablyai__orca-1934",
+     "stablyai__orca-5176",
+     "teng-lin__notebooklm-py-826"
+    ],
+    "never": [
+     "HKUDS__nanobot-4274",
+     "Martian-Engineering__lossless-claw-814",
+     "PerryTS__perry-3982",
+     "apache__dubbo-go-3357",
+     "apache__pulsar-25793",
+     "facebook__lexical-8676",
+     "fathah__hermes-desktop-268",
+     "floci-io__floci-1209",
+     "floci-io__floci-1325",
+     "harbor-framework__harbor-1764",
+     "ivov__lisette-657",
+     "kubernetes-sigs__kueue-11559",
+     "langchain4j__langchain4j-5328",
+     "livekit__agents-5944",
+     "ludo-technologies__pyscn-548",
+     "marimo-team__marimo-9626",
+     "marimo-team__marimo-9766",
+     "matrixorigin__matrixone-24632",
+     "mvanhorn__cli-printing-press-2086",
+     "nearai__ironclaw-3694",
+     "nearai__ironclaw-3735",
+     "pydantic__pydantic-ai-5842",
+     "ubugeeei-prod__vize-1281",
+     "ubugeeei-prod__vize-1508",
+     "ubugeeei-prod__vize-769",
+     "ubugeeei-prod__vize-774",
+     "withcoral__coral-1179",
+     "woodpecker-ci__woodpecker-6623"
+    ]
+   },
+   "only": [],
+   "missed": [
+    "marimo-team__marimo-9766"
+   ],
+   "failures": {
+    "Tests failed": 104,
+    "No change made": 4,
+    "No test result": 1,
+    "Timed out": 1
+   },
+   "tokens": {
+    "median": 6257985,
+    "top": [
+     {
+      "task": "raullenchai__Rapid-MLX-426",
+      "value": 38646847
+     },
+     {
+      "task": "ubugeeei-prod__vize-1508",
+      "value": 33743063
+     },
+     {
+      "task": "cloudflare__vinext-1371",
+      "value": 33171533
+     }
+    ]
+   },
+   "minutes": {
+    "median": 14.3,
+    "top": [
+     {
+      "task": "matrixorigin__matrixone-24632",
+      "value": 50.0
+     },
+     {
+      "task": "astral-sh__ruff-25567",
+      "value": 50.0
+     },
+     {
+      "task": "kubernetes-sigs__kueue-11559",
+      "value": 43.6
      }
     ]
    },
@@ -320,8 +438,6 @@
     ]
    },
    "only": [
-    "kestra-io__kestra-16450",
-    "microsoft__apm-1553",
     "nearai__ironclaw-3735",
     "ubugeeei-prod__vize-769"
    ],
@@ -708,7 +824,6 @@
     "woodpecker-ci__woodpecker-6623"
    ],
    "missed": [
-    "PerryTS__perry-3982",
     "floci-io__floci-1021"
    ],
    "failures": {
@@ -956,6 +1071,87 @@
    },
    "models": null
   },
+  "squiz-gpt-6.1-sol": {
+   "runs": [
+    {
+     "job": "20261125T073126Z-1",
+     "resolved": 44,
+     "trials": 51,
+     "timedOut": 0,
+     "credits": 2923
+    },
+    {
+     "job": "20261125T073429Z-1",
+     "resolved": 45,
+     "trials": 51,
+     "timedOut": 0,
+     "credits": 2922
+    },
+    {
+     "job": "20261125T073757Z-1",
+     "resolved": 44,
+     "trials": 51,
+     "timedOut": 0,
+     "credits": 2874
+    }
+   ],
+   "tasks": {
+    "always": 43,
+    "sometimes": [
+     "internetarchive__openlibrary-b67138b",
+     "protonmail__webclients-e65cc5f"
+    ],
+    "never": [
+     "ansible__ansible-40ade1f",
+     "flipt-io__flipt-3d5a345",
+     "flipt-io__flipt-c188284",
+     "flipt-io__flipt-cd18e54",
+     "internetarchive__openlibrary-7cbfb81",
+     "protonmail__webclients-c5a2089"
+    ]
+   },
+   "only": [],
+   "missed": [],
+   "failures": {
+    "Tests failed": 17,
+    "No test result": 3
+   },
+   "tokens": {
+    "median": 834536,
+    "top": [
+     {
+      "task": "tutao__tutanota-f373ac3",
+      "value": 3775932
+     },
+     {
+      "task": "navidrome__navidrome-874b17b",
+      "value": 2447170
+     },
+     {
+      "task": "gravitational__teleport-1316e67",
+      "value": 2109855
+     }
+    ]
+   },
+   "minutes": {
+    "median": 8.5,
+    "top": [
+     {
+      "task": "gravitational__teleport-2b15263",
+      "value": 26.3
+     },
+     {
+      "task": "protonmail__webclients-e65cc5f",
+      "value": 25.2
+     },
+     {
+      "task": "gravitational__teleport-65438e6",
+      "value": 19.8
+     }
+    ]
+   },
+   "models": null
+  },
   "copilot-fusion-max": {
    "runs": [
     {
@@ -1046,87 +1242,6 @@
     "claude-opus-5.5 + gpt-6.2-sol": 1,
     "claude-opus-5.5 + claude-sonnet-5.5 + gpt-6-astra + gpt-6-sol": 1
    }
-  },
-  "squiz-gpt-6.1-sol": {
-   "runs": [
-    {
-     "job": "20261125T073126Z-1",
-     "resolved": 44,
-     "trials": 51,
-     "timedOut": 0,
-     "credits": 2923
-    },
-    {
-     "job": "20261125T073429Z-1",
-     "resolved": 45,
-     "trials": 51,
-     "timedOut": 0,
-     "credits": 2922
-    },
-    {
-     "job": "20261125T073757Z-1",
-     "resolved": 44,
-     "trials": 51,
-     "timedOut": 0,
-     "credits": 2874
-    }
-   ],
-   "tasks": {
-    "always": 43,
-    "sometimes": [
-     "internetarchive__openlibrary-b67138b",
-     "protonmail__webclients-e65cc5f"
-    ],
-    "never": [
-     "ansible__ansible-40ade1f",
-     "flipt-io__flipt-3d5a345",
-     "flipt-io__flipt-c188284",
-     "flipt-io__flipt-cd18e54",
-     "internetarchive__openlibrary-7cbfb81",
-     "protonmail__webclients-c5a2089"
-    ]
-   },
-   "only": [],
-   "missed": [],
-   "failures": {
-    "Tests failed": 17,
-    "No test result": 3
-   },
-   "tokens": {
-    "median": 834536,
-    "top": [
-     {
-      "task": "tutao__tutanota-f373ac3",
-      "value": 3775932
-     },
-     {
-      "task": "navidrome__navidrome-874b17b",
-      "value": 2447170
-     },
-     {
-      "task": "gravitational__teleport-1316e67",
-      "value": 2109855
-     }
-    ]
-   },
-   "minutes": {
-    "median": 8.5,
-    "top": [
-     {
-      "task": "gravitational__teleport-2b15263",
-      "value": 26.3
-     },
-     {
-      "task": "protonmail__webclients-e65cc5f",
-      "value": 25.2
-     },
-     {
-      "task": "gravitational__teleport-65438e6",
-      "value": 19.8
-     }
-    ]
-   },
-   "models": null
   },
   "hve-sol": {
    "runs": [
