@@ -473,7 +473,7 @@
         ],
         "note": "Pi runs on the owner’s Copilot license, through Copilot’s API. Pi reports no AI credits, so its cost is Pi’s own price for the tokens it used; applied to plain Copilot CLI’s tokens, that price comes within 8% of the credits Copilot charged. The three runs ran at once, one Azure region each. Korea Central’s first job failed before any agent started, on Docker’s network check, and ran again in full; no trial needed running again. 41 tasks were resolved in all three runs, and 47 in at least one. Two trials, of flipt-c1728053 and webclients-c5a2089, record no test result: each patch applied, but none of the tests the task needs passed, so they count as unresolved.",
         "takeaways": [
-          "On the same model, Pi resolved 87% to plain Copilot CLI’s 85%, a gap inside the noise. Both resolved the same 41 tasks in all three runs.",
+          "On the same model, Pi resolved 87% to plain Copilot CLI’s 85%, a gap inside the noise. Each resolved 41 tasks in all three runs, 39 of them the same.",
           "It used the fewest tokens of any arm, a median of 419k a trial against plain Copilot CLI’s 873k, and the least agent time, 4.7 hours a run.",
           "At Pi’s own price for its tokens, about $10.55 a run, it tied squiz and Fusion max at 87% for 36% of squiz’s cost.",
           "Its two untested trials are flipt-io__flipt-c172805 and protonmail__webclients-c5a2089: each patch applied, but none of the task’s tests passed."
