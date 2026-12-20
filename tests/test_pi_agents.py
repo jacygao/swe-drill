@@ -199,6 +199,14 @@ def test_pi_still_finds_its_extension_after_harbor_empties_the_logs_for_a_step(b
     assert extension.is_file(), f"pi was started with --extension {extension}, which the new step's logs no longer hold"
 
 
+def test_an_extension_folder_pi_cannot_make_fails_the_install(box, local_environment):
+    # A file where a folder on the path should be, which mkdir -p cannot get past.
+    (box / "sandbox" / "home" / ".local" / "share").write_text("")
+
+    with pytest.raises(RuntimeError):
+        go(agent(box).setup(local_environment))
+
+
 def test_harbors_preflight_takes_every_kwarg_swe_drill_run_passes(box):
     kwargs = {"version": "1.10.0", "reasoning_effort": "high", "arm": "pi-gpt-6.1-sol",
               "lane": "rebench", "drill_config": str(box / "host" / "swe-drill.toml")}

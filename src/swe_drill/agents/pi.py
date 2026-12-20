@@ -76,7 +76,7 @@ class Pi(Adapter, HarborPi):
         await super().install(environment)
         # Made as the agent, so that no folder in its home comes to belong to root.
         folder = ((await self.exec_as_agent(
-            environment, 'd="$HOME/.local/share/swe-drill/pi"; mkdir -p "$d"; printf %s "$d"'
+            environment, 'set -e; d="$HOME/.local/share/swe-drill/pi"; mkdir -p "$d"; printf %s "$d"'
         )).stdout or "").strip()
         self._extension = f"{folder}/{self.EXTENSION_NAME}"
         await sandbox.upload_bytes(
