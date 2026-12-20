@@ -66,18 +66,27 @@ class Pi(Adapter, HarborPi):
                 f"{self.settings.path.parent / '.env'} sets no {self.TOKEN}, which"
                 f" {type(self).__name__} gives Pi"
             )
-
-    def _extension(self) -> str:
-        return f"{self.sandbox_logs.rstrip('/')}/{self.EXTENSION_NAME}"
+        self._extension: str | None = None
 
     async def install(self, environment: BaseEnvironment) -> None:
+        """
+        Install Pi as Harbor does, then the extension under the agent's home,
+        since Harbor empties the logs before each step of a multi-step task.
+        """
         await super().install(environment)
+        # Made as the agent, so that no folder in its home comes to belong to root.
+        folder = ((await self.exec_as_agent(
+            environment, 'set -e; d="$HOME/.local/share/swe-drill/pi"; mkdir -p "$d"; printf %s "$d"'
+        )).stdout or "").strip()
+        self._extension = f"{folder}/{self.EXTENSION_NAME}"
         await sandbox.upload_bytes(
-            environment, EXTENSION.format(host=self.ALLOWED_HOSTS[0]).encode(), self._extension()
+            environment, EXTENSION.format(host=self.ALLOWED_HOSTS[0]).encode(), self._extension
         )
 
     def build_cli_flags(self) -> str:
-        return " ".join([super().build_cli_flags(), "--extension", shlex.quote(self._extension())]).strip()
+        if self._extension is None:
+            raise RuntimeError("Pi ran before install placed its extension")
+        return " ".join([super().build_cli_flags(), "--extension", shlex.quote(self._extension)]).strip()
 
     async def exec_as_agent(self, environment, command, env=None, cwd=None, timeout_sec=None):
         """Give the command no token but the arm's, and that one only in the agent phase."""

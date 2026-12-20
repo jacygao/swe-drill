@@ -106,8 +106,12 @@ def agent(box: Path, **kwargs) -> Pi:
     )
 
 
-def run(box: Path, env) -> list:
-    """Both phases, with each exec's command and env recorded."""
+def run(box: Path, env, *, new_step: bool = False) -> list:
+    """
+    Both phases, with each exec's command and env recorded. With new_step, the
+    logs are emptied between them, as Harbor empties them before each step of
+    a multi-step task.
+    """
     the_agent = agent(box, reasoning_effort="high")
     seen = []
     exec_as_given = env.exec
@@ -120,6 +124,9 @@ def run(box: Path, env) -> list:
     try:
         logs(box).mkdir(parents=True, exist_ok=True)
         go(the_agent.setup(env))
+        if new_step:
+            shutil.rmtree(logs(box))
+            logs(box).mkdir(parents=True)
         go(the_agent.run(INSTRUCTION, env, AgentContext()))
     finally:
         del env.exec
@@ -182,6 +189,22 @@ def test_pis_extension_keeps_the_token_from_its_shells_and_signs_in_to_copilot_w
     assert name == "github-copilot"
     assert config["apiKey"] == TOKEN
     assert config["baseUrl"] == f"https://{Pi.ALLOWED_HOSTS[0]}"
+
+
+def test_pi_still_finds_its_extension_after_harbor_empties_the_logs_for_a_step(box, local_environment):
+    run(box, local_environment, new_step=True)
+
+    started = argv(box)
+    extension = Path(started[started.index("--extension") + 1])
+    assert extension.is_file(), f"pi was started with --extension {extension}, which the new step's logs no longer hold"
+
+
+def test_an_extension_folder_pi_cannot_make_fails_the_install(box, local_environment):
+    # A file where a folder on the path should be, which mkdir -p cannot get past.
+    (box / "sandbox" / "home" / ".local" / "share").write_text("")
+
+    with pytest.raises(RuntimeError):
+        go(agent(box).setup(local_environment))
 
 
 def test_harbors_preflight_takes_every_kwarg_swe_drill_run_passes(box):
