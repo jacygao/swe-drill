@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-13",
+  "updated": "2026-12-20",
   "rebench": {
     "title": "rebench",
     "about": "SWE-rebench’s July 2026 snapshot: 108 GitHub issues from open-source repositories, each graded by its own hidden tests. Every arm runs the same tasks, graded the same way.",
@@ -437,6 +437,49 @@
         ]
       },
       {
+        "name": "pi-gpt-6.1-sol",
+        "label": "below",
+        "agent": "Pi 1.10.0",
+        "harness": "Default",
+        "model": "gpt-6.1-sol, effort high",
+        "rate": 0.8693,
+        "margin": 0.0817,
+        "pass": 0.9216,
+        "timedOut": 0,
+        "cost": 10.55,
+        "hours": 4.65,
+        "tokens": 419000,
+        "where": "Docker · Azure",
+        "params": "version 1.10.0, effort high",
+        "runs": [
+          {
+            "job": "20261220T030317Z-1",
+            "date": "2026-12-20",
+            "where": "Docker on Azure, New Zealand North",
+            "median": 3.9
+          },
+          {
+            "job": "20261220T030603Z-1",
+            "date": "2026-12-20",
+            "where": "Docker on Azure, Australia East",
+            "median": 4.5
+          },
+          {
+            "job": "20261220T031225Z-1",
+            "date": "2026-12-20",
+            "where": "Docker on Azure, Korea Central",
+            "median": 4.6
+          }
+        ],
+        "note": "Pi runs on the owner’s Copilot license, through Copilot’s API. Pi reports no AI credits, so its cost is Pi’s own price for the tokens it used; applied to plain Copilot CLI’s tokens, that price comes within 8% of the credits Copilot charged. The three runs ran at once, one Azure region each. Korea Central’s first job failed before any agent started, on Docker’s network check, and ran again in full; no trial needed running again. 41 tasks were resolved in all three runs, and 47 in at least one. Two trials, of flipt-c1728053 and webclients-c5a2089, record no test result: each patch applied, but none of the tests the task needs passed, so they count as unresolved.",
+        "takeaways": [
+          "On the same model, Pi resolved 87% to plain Copilot CLI’s 85%, a gap inside the noise. Each resolved 41 tasks in all three runs, 39 of them the same.",
+          "It used the fewest tokens of any arm, a median of 419k a trial against plain Copilot CLI’s 873k, and the least agent time, 4.7 hours a run.",
+          "At Pi’s own price for its tokens, about $10.55 a run, it tied squiz and Fusion max at 87% for 36% of squiz’s cost.",
+          "Its two untested trials are flipt-io__flipt-c172805 and protonmail__webclients-c5a2089: each patch applied, but none of the task’s tests passed."
+        ]
+      },
+      {
         "name": "squiz-gpt-6.1-sol",
         "agent": "Copilot CLI 1.0.107",
         "harness": "Peer review (squiz)",
@@ -516,7 +559,7 @@
         ],
         "note": "The three runs ran at once, one Azure region each, and no trial needed running again. A first attempt was stopped after a few minutes and kept no record. 43 tasks were resolved in all three runs, and 45 in at least one. Three trials, all of tutanota-f373ac3, record no test result: each patch applied, but none of the tests the task needs reported, so they count as unresolved.",
         "takeaways": [
-          "It resolved 87%, tied with squiz behind Opus’s 92%, at $80.45 a run, the most of any arm and twice Opus’s cost.",
+          "It resolved 87%, tied with squiz and Pi behind Opus’s 92%, at $80.45 a run, the most of any arm and twice Opus’s cost.",
           "It resolved 7 points more than Fusion high, at 3.6× the cost and in 59% of the agent time.",
           "Fusion gave 60 of its 153 trials to gpt-6.2-astra alone, which resolved 82% of them. The 82 trials that used claude-opus-5.5 resolved 90%.",
           "Only 2 tasks changed outcome between its runs, tied with squiz for the fewest on this lane.",
@@ -601,7 +644,7 @@
         ],
         "note": "The three runs ran at once, one Azure region each, and no trial needed running again. 41 tasks were resolved in all three runs, and 46 in at least one. Four trials record no test result: each patch applied and the task’s tests ran, but none passed, so they count as unresolved.",
         "takeaways": [
-          "It resolved 85% for $19.02 a run, the most resolved per dollar after MAI Code 2 and Sonnet.",
+          "It resolved 85% for $19.02 a run, the most resolved per dollar after MAI Code 2, Pi and Sonnet.",
           "hve-core’s RPI Agent on the same model resolved one point more, at 3.2× its cost.",
           "Four of its unresolved trials record no test result: each patch applied and the task’s tests ran, but none passed."
         ]
@@ -727,7 +770,7 @@
         "note": "Each run started once its region’s Opus run had finished. The Australia East run failed while its VM was set up, before any agent ran, and ran again on a fresh VM. 37 tasks were resolved in all three runs, and 43 in at least one. Three trials, all of flipt-c1728053, record no test result: each patch applied but left the package failing to build, so they count as unresolved.",
         "label": "below",
         "takeaways": [
-          "It cost $13.58 a run, the cheapest arm after MAI Code 2, and used the fewest tokens, a median of 508k a trial.",
+          "It cost $13.58 a run, the cheapest arm after MAI Code 2 and Pi, and used the fewest tokens after Pi, a median of 508k a trial.",
           "It resolved one point less than Fusion high, at 61% of its cost.",
           "Its three untested trials are all flipt-io__flipt-c172805: each patch applied but left the package failing to build."
         ]
