@@ -47,8 +47,15 @@ def git(repo: Path, *args: str) -> str:
 
 
 async def _install(self, environment):
-    """Harbor's install without its downloads: it ends by asking the installed pi its version."""
-    await self.exec_as_agent(environment, command=". ~/.nvm/nvm.sh; pi --version")
+    """
+    Harbor's install without its downloads. nvm's installer puts nvm wherever
+    NVM_DIR names, and Harbor then loads it from ~/.nvm and asks pi its version.
+    """
+    await self.exec_as_agent(
+        environment,
+        command='d="${NVM_DIR:-$HOME/.nvm}"; mkdir -p "$d"; touch "$d/nvm.sh";'
+        ' export NVM_DIR="$HOME/.nvm"; . "$NVM_DIR/nvm.sh" && pi --version',
+    )
 
 
 @pytest.fixture
@@ -76,9 +83,6 @@ def box(tmp_path, local_environment, monkeypatch):
     bin_dir.mkdir(parents=True)
     (bin_dir / "pi").write_text(PI.format(python=sys.executable))
     (bin_dir / "pi").chmod(0o755)
-    # Harbor's commands source nvm before they start pi.
-    (home / ".nvm").mkdir()
-    (home / ".nvm" / "nvm.sh").write_text("")
     local_environment.task_env_config.workdir = str(workspace)
     local_environment._persistent_env = {"HOME": str(home), "PATH": f"{bin_dir}:/usr/bin:/bin"}
     local_environment._resolve_user = lambda user: None if user == "root" else user
@@ -205,6 +209,16 @@ def test_an_extension_folder_pi_cannot_make_fails_the_install(box, local_environ
 
     with pytest.raises(RuntimeError):
         go(agent(box).setup(local_environment))
+
+
+def test_pi_installs_and_runs_in_an_image_whose_own_nvm_dir_is_set(box, local_environment):
+    image_nvm = box / "sandbox" / "usr-local-nvm"
+    local_environment._persistent_env["NVM_DIR"] = str(image_nvm)
+
+    run(box, local_environment)
+
+    assert json.loads((logs(box) / "suss.json").read_text())["status"] == "ok"
+    assert not (image_nvm / "nvm.sh").exists(), "Pi's install wrote into the image's own nvm"
 
 
 def test_harbors_preflight_takes_every_kwarg_swe_drill_run_passes(box):

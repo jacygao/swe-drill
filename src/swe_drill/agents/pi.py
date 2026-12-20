@@ -67,12 +67,19 @@ class Pi(Adapter, HarborPi):
                 f" {type(self).__name__} gives Pi"
             )
         self._extension: str | None = None
+        self._nvm_dir: str | None = None
 
     async def install(self, environment: BaseEnvironment) -> None:
         """
         Install Pi as Harbor does, then the extension under the agent's home,
         since Harbor empties the logs before each step of a multi-step task.
+
+        Harbor installs nvm and loads it from ~/.nvm, but nvm's installer puts
+        it wherever NVM_DIR names, and some images set NVM_DIR for an nvm of
+        their own. So every command Pi runs is given NVM_DIR as ~/.nvm.
         """
+        home = ((await self.exec_as_agent(environment, 'printf %s "$HOME"')).stdout or "").strip()
+        self._nvm_dir = f"{home}/.nvm"
         await super().install(environment)
         # Made as the agent, so that no folder in its home comes to belong to root.
         folder = ((await self.exec_as_agent(
@@ -89,8 +96,13 @@ class Pi(Adapter, HarborPi):
         return " ".join([super().build_cli_flags(), "--extension", shlex.quote(self._extension)]).strip()
 
     async def exec_as_agent(self, environment, command, env=None, cwd=None, timeout_sec=None):
-        """Give the command no token but the arm's, and that one only in the agent phase."""
+        """
+        Give the command no token but the arm's, and that one only in the agent
+        phase, and the NVM_DIR install chose.
+        """
         env = {key: value for key, value in (env or {}).items() if key not in self.TOKENS}
+        if self._nvm_dir is not None:
+            env["NVM_DIR"] = self._nvm_dir
         if self._token is not None:
             env[self.TOKEN] = self._copilot_token
         return await super().exec_as_agent(
