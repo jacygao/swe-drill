@@ -171,8 +171,8 @@ def test_pis_extension_keeps_the_token_from_its_shells_and_signs_in_to_copilot_w
     )
 
     result = subprocess.run(
-        ["node", "--input-type=module", "-e", script],
-        env={"PATH": "/usr/local/bin:/usr/bin:/bin", "COPILOT_GITHUB_TOKEN": TOKEN},
+        [shutil.which("node"), "--input-type=module", "-e", script],
+        env={"COPILOT_GITHUB_TOKEN": TOKEN},
         check=True, capture_output=True, text=True,
     )
 
