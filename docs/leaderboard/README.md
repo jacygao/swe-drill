@@ -105,8 +105,9 @@ resolved rate, as `swe-drill leaderboard --lane rebench` does.
 - **Timed out:** trials stopped at the agent's time limit, counted as
   unresolved. **Invalid:** trials whose verifier wrote an empty reward, counted
   nowhere.
-- **Cost:** AI credits at $0.01 each for Copilot CLI, and Anthropic's API price
-  for Claude Code's tokens. A price, not what was paid, and no sandbox cost.
+- **Cost:** AI credits at $0.01 each for Copilot CLI, Anthropic's API price
+  for Claude Code's tokens, and Pi's own price for Pi's tokens on Copilot. A
+  price, not what was paid, and no sandbox cost.
 - **Agent time:** every trial's run time added up.
 
 ## Retired lanes
@@ -118,7 +119,8 @@ resolved 98% of `pro-go`, leaving no room to tell harnesses apart. Later, over
 three runs each on plain Copilot CLI, `pro-hard51`, Pro's hardest 51 tasks, was
 resolved 92% by Opus 5.5, 87% by Fusion at tier max, 85% by GPT-6.1 Sol, 83% by
 MAI Code 2, 80% by Fusion at tier high and 79% by Sonnet 5.5. GPT-6.1 Sol as
-hve-core's RPI Agent resolved 86%, and with squiz's peer review 87%.
+hve-core's RPI Agent resolved 86%, and with squiz's peer review 87%. Pi on
+GPT-6.1 Sol, through Copilot, also resolved 87%.
 
 | Lane | Arm | Agent | Harness | Model | Date | Tasks | Resolved | Unresolved | Invalid | Timed out | Harness failed | Resolved share | AI credits | Agent time, sum of trials | Elapsed |
 |---|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -149,6 +151,9 @@ hve-core's RPI Agent resolved 86%, and with squiz's peer review 87%.
 | `pro-hard51` | `squiz-gpt-6.1-sol` | `copilot-cli` | Peer review by squiz 0.4.1, claude-sonnet-5.5 reviewer | gpt-6.1-sol | 2026-11-25 | 51 | 44 | 7 | 0 | 0 | 0 | 86% | 2,923 (≈ $29) | 8.0 h | 1.8 h |
 | `pro-hard51` | `squiz-gpt-6.1-sol` | `copilot-cli` | Peer review by squiz 0.4.1, claude-sonnet-5.5 reviewer | gpt-6.1-sol | 2026-11-25 | 51 | 45 | 6 | 0 | 0 | 0 | 88% | 2,922 (≈ $29) | 8.1 h | 1.9 h |
 | `pro-hard51` | `squiz-gpt-6.1-sol` | `copilot-cli` | Peer review by squiz 0.4.1, claude-sonnet-5.5 reviewer | gpt-6.1-sol | 2026-11-25 | 51 | 44 | 7 | 0 | 0 | 0 | 86% | 2,874 (≈ $29) | 7.8 h | 1.8 h |
+| `pro-hard51` | `pi-gpt-6.1-sol` | `pi` | Default | gpt-6.1-sol | 2026-12-20 | 51 | 47 | 4 | 0 | 0 | 0 | 92% | none (≈ $10.25) | 4.5 h | 1.1 h |
+| `pro-hard51` | `pi-gpt-6.1-sol` | `pi` | Default | gpt-6.1-sol | 2026-12-20 | 51 | 42 | 9 | 0 | 0 | 0 | 82% | none (≈ $10.78) | 4.7 h | 1.1 h |
+| `pro-hard51` | `pi-gpt-6.1-sol` | `pi` | Default | gpt-6.1-sol | 2026-12-20 | 51 | 44 | 7 | 0 | 0 | 0 | 86% | none (≈ $10.63) | 4.7 h | 1.1 h |
 
 | Lane | Job | Params | Median trial |
 |---|---|---|---:|
@@ -162,16 +167,18 @@ hve-core's RPI Agent resolved 86%, and with squiz's peer review 87%.
 | `pro-hard51` | `20261122T041957Z-1`, `20261122T042311Z-1`, `20261122T054328Z-1` | version 1.0.107, effort high | 7.0 min, 7.9 min, 7.0 min |
 | `pro-hard51` | `20261123T213451Z-1`, `20261123T213728Z-1`, `20261123T214042Z-1` | version 1.0.107, `fusion_tier` max | 8.3 min, 9.0 min, 8.3 min |
 | `pro-hard51` | `20261125T073126Z-1`, `20261125T073429Z-1`, `20261125T073757Z-1` | version 1.0.107, effort high, `squiz_version` 0.4.1, `reviewer_model` claude-sonnet-5.5, `reviewer_effort` high | 8.4 min, 8.7 min, 8.5 min |
+| `pro-hard51` | `20261220T030317Z-1`, `20261220T030603Z-1`, `20261220T031225Z-1` | version 1.10.0, effort high | 3.9 min, 4.5 min, 4.6 min |
 | `pro-hard51-rerun113` | `20261103T120000Z-1` | version 1.0.105, effort high, no credit cap | 1.2 min |
 
 - In `pro-hard51`, Copilot CLI never started on 10 trials (#113), which count as
   unresolved. `pro-hard51-rerun113` ran those 10 again.
-- The `pro-hard51` jobs at version 1.0.107 ran on Docker, one Azure VM each,
-  three at a time. The jobs at version 1.0.105 ran on Modal.
+- The `pro-hard51` jobs at version 1.0.107, and Pi's, ran on Docker, one Azure
+  VM each, three at a time. The jobs at version 1.0.105 ran on Modal.
 - Tasks resolved in all three runs, and in at least one: `copilot-opus` 45 and
   48, `copilot-gpt-6.1-sol` 41 and 46, `copilot-fusion-high` 38 and 43,
   `copilot-sonnet` 37 and 43, `hve-sol` 42 and 45, `copilot-mai-code-2` 37 and
-  46, `copilot-fusion-max` 43 and 45, and `squiz-gpt-6.1-sol` 43 and 45.
+  46, `copilot-fusion-max` 43 and 45, `squiz-gpt-6.1-sol` 43 and 45, and
+  `pi-gpt-6.1-sol` 41 and 47.
 - Four `copilot-gpt-6.1-sol` trials and eight `copilot-fusion-high` trials
   record no test result. Each patch applied and the tests the task needs ran,
   but none of them passed, so they count as unresolved.
@@ -197,6 +204,12 @@ hve-core's RPI Agent resolved 86%, and with squiz's peer review 87%.
 - `squiz-gpt-6.1-sol`'s cost counts squiz's reviewer and fixer. Of its $29.06 a
   run, the coding agent took $18.80, the reviewer $7.95 and the fixer $2.31.
   The fixer ran on 15, 12 and 11 trials of the three runs.
+- Two `pi-gpt-6.1-sol` trials, of `flipt-c1728053` and `webclients-c5a2089`,
+  record no test result. Each patch applied, but none of the tests the task
+  needs passed, so they count as unresolved.
+- Pi reports no AI credits. Its cost is Pi's own price for the tokens it used
+  on Copilot. Applied to `copilot-gpt-6.1-sol`'s tokens, the same price comes
+  within 8% of the credits Copilot charged.
 
 ### `senior`
 
@@ -230,7 +243,7 @@ The `rebench` counts, credits and times come from each trial's records, with
 jq -r .status <job>/*/agent/suss.json | sort | uniq -c
 jq .verifier_result.rewards.reward <job>/*/result.json | sort | uniq -c
 jq -s 'map(.usage.ai_credits // empty) | add / 100' <job>/*/agent/suss.json  # Copilot CLI's cost, squiz's reviewer and fixer included
-jq -s 'map(.agent_result.cost_usd // empty) | add' <job>/*/result.json      # Claude Code's cost
+jq -s 'map(.agent_result.cost_usd // empty) | add' <job>/*/result.json      # Claude Code's and Pi's cost
 jq -s 'map(.run_seconds) | add / 3600' <job>/*/agent/suss.json
 ```
 

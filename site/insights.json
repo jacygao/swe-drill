@@ -1071,6 +1071,89 @@
    },
    "models": null
   },
+  "pi-gpt-6.1-sol": {
+   "runs": [
+    {
+     "job": "20261220T030317Z-1",
+     "resolved": 47,
+     "trials": 51,
+     "timedOut": 0,
+     "credits": 0
+    },
+    {
+     "job": "20261220T030603Z-1",
+     "resolved": 42,
+     "trials": 51,
+     "timedOut": 0,
+     "credits": 0
+    },
+    {
+     "job": "20261220T031225Z-1",
+     "resolved": 44,
+     "trials": 51,
+     "timedOut": 0,
+     "credits": 0
+    }
+   ],
+   "tasks": {
+    "always": 41,
+    "sometimes": [
+     "ansible__ansible-c1f2df4",
+     "flipt-io__flipt-c172805",
+     "future-architect__vuls-ef2be3d",
+     "internetarchive__openlibrary-0dc5b20",
+     "internetarchive__openlibrary-7cbfb81",
+     "protonmail__webclients-c5a2089"
+    ],
+    "never": [
+     "ansible__ansible-40ade1f",
+     "flipt-io__flipt-3d5a345",
+     "flipt-io__flipt-c188284",
+     "flipt-io__flipt-cd18e54"
+    ]
+   },
+   "only": [],
+   "missed": [],
+   "failures": {
+    "Tests failed": 18,
+    "No test result": 2
+   },
+   "tokens": {
+    "median": 419245,
+    "top": [
+     {
+      "task": "tutao__tutanota-f373ac3",
+      "value": 2896068
+     },
+     {
+      "task": "flipt-io__flipt-2ca5dfb",
+      "value": 1596151
+     },
+     {
+      "task": "flipt-io__flipt-524f277",
+      "value": 1477285
+     }
+    ]
+   },
+   "minutes": {
+    "median": 4.4,
+    "top": [
+     {
+      "task": "future-architect__vuls-e1fab80",
+      "value": 16.2
+     },
+     {
+      "task": "gravitational__teleport-2b15263",
+      "value": 15.8
+     },
+     {
+      "task": "flipt-io__flipt-524f277",
+      "value": 14.6
+     }
+    ]
+   },
+   "models": null
+  },
   "squiz-gpt-6.1-sol": {
    "runs": [
     {
