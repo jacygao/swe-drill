@@ -152,7 +152,7 @@ def main() -> None:
     board = json.loads((SITE / "leaderboard.json").read_text())
     out = {}
     for lane, entry in board.items():
-        if not isinstance(entry, dict) or "arms" not in entry:
+        if not isinstance(entry, dict) or "arms" not in entry or entry.get("insights") is False:
             continue
         everyone = {}
         for arm in entry["arms"]:
