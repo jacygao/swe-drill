@@ -776,5 +776,207 @@
         ]
       }
     ]
+  },
+  "slopcodebench": {
+    "title": "slopcodebench",
+    "tab": "SlopCodeBench",
+    "about": "36 problems of 3 to 8 steps each, 196 checkpoints in all. Each step adds requirements to the code the agent wrote in the steps before, and is graded by its tests and every earlier step’s, then measured for erosion and verbosity.",
+    "tasks": 36,
+    "facts": [
+      "36 problems",
+      "196 checkpoints a run"
+    ],
+    "rateLabel": "Strict pass rate",
+    "rateWord": "strict pass",
+    "insights": false,
+    "columns": [
+      {
+        "label": "Core pass rate",
+        "short": "Core pass",
+        "key": "core",
+        "format": "pct"
+      },
+      {
+        "label": "Erosion",
+        "key": "erosion",
+        "format": "score"
+      },
+      {
+        "label": "Verbosity",
+        "key": "verbosity",
+        "format": "score"
+      },
+      {
+        "label": "Erosion rose",
+        "key": "erosionRose",
+        "format": "pct"
+      },
+      {
+        "label": "Cost / run",
+        "key": "cost",
+        "format": "money"
+      },
+      {
+        "label": "Agent time / run",
+        "short": "Time / run",
+        "key": "hours",
+        "format": "hours"
+      }
+    ],
+    "axis": {
+      "lo": 0.6,
+      "span": 0.4,
+      "labels": [
+        "60%",
+        "80%",
+        "100%"
+      ]
+    },
+    "scatter": {
+      "maxCost": 270,
+      "yLo": 0.7,
+      "ySpan": 0.2,
+      "xTicks": [
+        0,
+        50,
+        100,
+        150,
+        200,
+        250
+      ],
+      "yLabels": [
+        "90%",
+        "80%",
+        "70%"
+      ]
+    },
+    "arms": [
+      {
+        "name": "pi-gpt-6.1-sol",
+        "agent": "Pi 1.10.0",
+        "harness": "Default",
+        "model": "gpt-6.1-sol, effort high",
+        "rate": 0.7999,
+        "margin": 0.0786,
+        "core": 0.7852,
+        "erosion": 0.6238,
+        "verbosity": 0.2195,
+        "erosionRose": 0.6563,
+        "cost": 39.31,
+        "hours": 13.49,
+        "tokens": 1483000,
+        "params": "version 1.10.0, effort high",
+        "runs": [
+          {
+            "job": "20261220T065905Z-1",
+            "date": "2026-12-20",
+            "where": "Modal"
+          }
+        ],
+        "pass": null,
+        "timedOut": 0,
+        "where": "Modal",
+        "note": "Its first run, 20261220T054633Z-1, is left out: Pi never started on the five problems whose images set an nvm of their own. The run here followed the fix, and every checkpoint was graded.",
+        "takeaways": [
+          "It passed 80% of its tests at each checkpoint, the most of the four arms, but within two points of each, inside the noise.",
+          "Against plain Copilot CLI on the same model, it scored within 2 points on 24 of the 36 problems, more than 5 points higher on 5, and more than 5 lower on 1.",
+          "At Pi’s own price for its tokens, $39.31 a run, it cost 60% of plain Copilot CLI’s $65.47, and used a median of 1.5M tokens a problem to Copilot’s 2.6M.",
+          "Its code eroded slightly the most: 0.62, rising at 66% of steps, against 0.56 to 0.60 and 57% to 63% for the others."
+        ]
+      },
+      {
+        "name": "hve-sol",
+        "agent": "Copilot CLI 1.0.107",
+        "harness": "hve-core RPI Agent",
+        "model": "gpt-6.1-sol, effort high",
+        "rate": 0.7895,
+        "margin": 0.0778,
+        "core": 0.7746,
+        "erosion": 0.5609,
+        "verbosity": 0.1865,
+        "erosionRose": 0.6313,
+        "cost": 240.34,
+        "hours": 39.54,
+        "tokens": 29877000,
+        "params": "version 1.0.107, effort high, hve-core 55352bb",
+        "runs": [
+          {
+            "job": "20261206T064655Z-1",
+            "date": "2026-12-06",
+            "where": "Modal"
+          }
+        ],
+        "pass": null,
+        "timedOut": 0,
+        "where": "Modal",
+        "takeaways": [
+          "It scored within a point of plain Copilot CLI on the same model, for 3.7 times the cost.",
+          "Its code eroded the least, 0.56, and was the least verbose, 0.19, though erosion rose at 63% of steps to plain Copilot’s 57%.",
+          "It used by far the most tokens, a median of 29.9M a problem to plain Copilot’s 2.6M."
+        ]
+      },
+      {
+        "name": "copilot-gpt-6.1-sol",
+        "agent": "Copilot CLI 1.0.107",
+        "harness": "Default",
+        "model": "gpt-6.1-sol, effort high",
+        "rate": 0.7876,
+        "margin": 0.0843,
+        "core": 0.7725,
+        "erosion": 0.5936,
+        "verbosity": 0.2154,
+        "erosionRose": 0.575,
+        "cost": 65.47,
+        "hours": 18.68,
+        "tokens": 2590000,
+        "params": "version 1.0.107, effort high",
+        "runs": [
+          {
+            "job": "20261205T224034Z-1",
+            "date": "2026-12-05",
+            "where": "Modal"
+          }
+        ],
+        "pass": null,
+        "timedOut": 0,
+        "where": "Modal",
+        "takeaways": [
+          "It scored within noise of the other three arms, and was the cheapest after Pi.",
+          "Its erosion rose at 57% of steps, tied with squiz for the fewest."
+        ],
+        "label": "below"
+      },
+      {
+        "name": "squiz-gpt-6.1-sol",
+        "agent": "Copilot CLI 1.0.107",
+        "harness": "Peer review (squiz)",
+        "harnessDetail": "Peer review by squiz 0.4.1, claude-sonnet-5.5 reviewer at effort high",
+        "model": "gpt-6.1-sol, effort high",
+        "rate": 0.7808,
+        "margin": 0.0826,
+        "core": 0.7771,
+        "erosion": 0.5955,
+        "verbosity": 0.2052,
+        "erosionRose": 0.575,
+        "cost": 129.52,
+        "hours": 26.99,
+        "tokens": 2619000,
+        "params": "version 1.0.107, effort high, squiz_version 0.4.1, reviewer_model claude-sonnet-5.5, reviewer_effort high",
+        "runs": [
+          {
+            "job": "20261206T114937Z-1",
+            "date": "2026-12-06",
+            "where": "Modal"
+          }
+        ],
+        "pass": null,
+        "timedOut": 0,
+        "where": "Modal",
+        "takeaways": [
+          "Peer review left the strict pass rate where plain Copilot CLI had it, 78% to 79%, for twice the cost.",
+          "Its core pass rate was 78%, a point above plain Copilot’s 77%."
+        ]
+      }
+    ]
   }
 }

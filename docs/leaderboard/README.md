@@ -91,6 +91,43 @@ resolved rate, as `swe-drill leaderboard --lane rebench` does.
   first and third. They were not graded
   again.
 
+## `slopcodebench`
+
+SlopCodeBench: 36 problems of 3 to 8 steps each, 196 checkpoints in all. Each
+step adds requirements to the code the agent wrote in the steps before, and is
+graded by its own tests and every earlier step's, then measured by scb-check
+for erosion and verbosity. The table ranks arms by strict pass rate, as
+`swe-drill leaderboard --lane slopcodebench` does.
+
+| Arm | Agent | Harness | Model | Date | Runs | Strict pass rate | Core pass rate | Erosion | Verbosity | Erosion rose | Cost per run, USD at pay-as-you-go prices | Agent time per run, sum of steps |
+|---|---|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| `pi-gpt-6.1-sol` | Pi 1.10.0 | Default | gpt-6.1-sol, effort high | 2026-12-20 | 1 | 80% ±8 | 79% | 0.62 | 0.22 | 66% | none (≈ $39.31) | 13.5 h |
+| `hve-sol` | Copilot CLI 1.0.107 | hve-core RPI Agent | gpt-6.1-sol, effort high | 2026-12-06 | 1 | 79% ±8 | 77% | 0.56 | 0.19 | 63% | $240.34 | 39.5 h |
+| `copilot-gpt-6.1-sol` | Copilot CLI 1.0.107 | Default | gpt-6.1-sol, effort high | 2026-12-05 | 1 | 79% ±8 | 77% | 0.59 | 0.22 | 57% | $65.47 | 18.7 h |
+| `squiz-gpt-6.1-sol` | Copilot CLI 1.0.107 | Peer review by squiz 0.4.1, claude-sonnet-5.5 reviewer at effort high | gpt-6.1-sol, effort high | 2026-12-06 | 1 | 78% ±8 | 78% | 0.60 | 0.21 | 57% | $129.52 | 27.0 h |
+
+| Arm | Job | Where it ran | Params | Median tokens per problem |
+|---|---|---|---|---:|
+| `pi-gpt-6.1-sol` | `20261220T065905Z-1` | Modal | version 1.10.0, effort high | 1.5M |
+| `hve-sol` | `20261206T064655Z-1` | Modal | version 1.0.107, effort high, hve-core 55352bb | 29.9M |
+| `copilot-gpt-6.1-sol` | `20261205T224034Z-1` | Modal | version 1.0.107, effort high | 2.6M |
+| `squiz-gpt-6.1-sol` | `20261206T114937Z-1` | Modal | version 1.0.107, effort high, `squiz_version` 0.4.1, `reviewer_model` claude-sonnet-5.5, `reviewer_effort` high | 2.6M |
+
+- **The four arms are within noise of each other.** Each ran once, and the ±
+  of one arm's strict pass rate is wider than the gap between any two.
+- **Every checkpoint of every run was graded and measured by scb-check.**
+- **`pi-gpt-6.1-sol`'s first run, `20261220T054633Z-1`, is left out.** Pi
+  never started on `code_search`, `database_migration`, `dynamic_buffer`,
+  `l2m` and `test_translator`, whose images set an nvm of their own, and their
+  27 checkpoints counted 0. It scored 70% ±11. The run in the table followed
+  the fix. The left-out run is under `excluded/` in storage.
+- **`copilot-gpt-6.1-sol`'s run of 2026-11-28, `20261128T112036Z-1`, is left
+  out.** It was graded in a separate verifier, before the lane graded each
+  checkpoint in the agent's sandbox, and is under `excluded/` in storage.
+- **Pi reports no AI credits.** Its cost is Pi's own price for the tokens it
+  used, as on SWE-bench Pro.
+- **`squiz-gpt-6.1-sol`'s cost counts squiz's reviewer and fixer.**
+
 ## How to read the columns
 
 - **Agent:** the coding agent and its version. **Harness:** what runs around
@@ -109,6 +146,15 @@ resolved rate, as `swe-drill leaderboard --lane rebench` does.
   for Claude Code's tokens, and Pi's own price for Pi's tokens on Copilot. A
   price, not what was paid, and no sandbox cost.
 - **Agent time:** every trial's run time added up.
+- **Strict and core pass rate** (`slopcodebench`): the share of a problem's
+  tests that pass at each checkpoint, averaged over its checkpoints, then over
+  problems. Strict counts every test, the earlier checkpoints' included; core
+  only the checkpoint's core tests. A checkpoint never reached counts 0. The ±
+  is half the 95% interval, drawing problems.
+- **Erosion and verbosity** (`slopcodebench`): scb-check's scores of the code
+  at each checkpoint it measured, averaged as the pass rates are; lower is
+  better. **Erosion rose:** the share of steps from one measured checkpoint to
+  the next where erosion went up.
 
 ## Retired lanes
 
@@ -245,6 +291,17 @@ jq .verifier_result.rewards.reward <job>/*/result.json | sort | uniq -c
 jq -s 'map(.usage.ai_credits // empty) | add / 100' <job>/*/agent/suss.json  # Copilot CLI's cost, squiz's reviewer and fixer included
 jq -s 'map(.agent_result.cost_usd // empty) | add' <job>/*/result.json      # Claude Code's and Pi's cost
 jq -s 'map(.run_seconds) | add / 3600' <job>/*/agent/suss.json
+```
+
+The `slopcodebench` rates, margins and quality scores come from
+`swe-drill leaderboard --lane slopcodebench` in the same mirror. Its credits,
+costs and times add up every step of every trial, with `<job>` a job's directory
+such as `results/slopcodebench/copilot-gpt-6.1-sol/20261205T224034Z-1`:
+
+```bash
+jq -s 'map(.usage.ai_credits // empty) | add / 100' <job>/*/steps/*/agent/suss.json       # Copilot CLI's cost
+jq -s '[.[].step_results[].agent_result.cost_usd // empty] | add' <job>/*/result.json     # Pi's cost
+jq -s 'map(.run_seconds) | add / 3600' <job>/*/steps/*/agent/suss.json
 ```
 
 SWE-drill no longer takes the `pro-*` lanes, and `suss compare` took two arms or

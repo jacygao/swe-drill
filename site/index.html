@@ -17,6 +17,7 @@
     <nav class="tabs" aria-label="Lanes">
       <a href="#rebench" data-lane="rebench">SWE-rebench</a>
       <a href="#pro-hard51" data-lane="pro-hard51">SWE-bench Pro</a>
+      <a href="#slopcodebench" data-lane="slopcodebench">SlopCodeBench</a>
     </nav>
   </div>
   <div class="hero-body" id="hero"></div>
@@ -27,10 +28,12 @@
 <footer class="wrap foot" aria-labelledby="read-title">
   <h2 id="read-title">How to read it</h2>
   <dl class="read">
-    <div><dt>Resolved rate</dt><dd>Resolved trials over valid trials, pooled across an arm’s runs, with its 95% interval. A timed-out trial counts as unresolved. Arms with the same rate share a rank, the cheaper listed first.</dd></div>
-    <div><dt>pass@k</dt><dd>The share of tasks that at least one of the arm’s k runs resolved.</dd></div>
+    <div data-lanes="rebench pro-hard51"><dt>Resolved rate</dt><dd>Resolved trials over valid trials, pooled across an arm’s runs, with its 95% interval. A timed-out trial counts as unresolved. Arms with the same rate share a rank, the cheaper listed first.</dd></div>
+    <div data-lanes="rebench pro-hard51"><dt>pass@k</dt><dd>The share of tasks that at least one of the arm’s k runs resolved.</dd></div>
     <div><dt>Cost and agent time</dt><dd>Per run. Cost is AI credits at $0.01 each for Copilot CLI, Anthropic’s API price for Claude Code, and Pi’s own price for Pi’s tokens on Copilot: a price, not what was paid.</dd></div>
-    <div><dt>Tokens / trial</dt><dd>The median tokens the agent read and wrote in one trial, cached reads included.</dd></div>
+    <div data-lanes="slopcodebench"><dt>Strict and core pass rate</dt><dd>The share of a problem’s tests that pass at each checkpoint, averaged over its checkpoints, then over problems. Strict counts every test, the earlier checkpoints’ included; core only the checkpoint’s core tests. A checkpoint never reached counts 0.</dd></div>
+    <div data-lanes="slopcodebench"><dt>Erosion and verbosity</dt><dd>scb-check’s scores of the code at each checkpoint, from 0 up; lower is better. Erosion rose is the share of steps from one checkpoint to the next where erosion went up.</dd></div>
+    <div data-lanes="rebench pro-hard51"><dt>Tokens / trial</dt><dd>The median tokens the agent read and wrote in one trial, cached reads included.</dd></div>
     <div data-when="peer-review"><dt>Peer review</dt><dd>squiz reviews each change the coding agent makes, and a fixer answers its findings.</dd></div>
   </dl>
 </footer>

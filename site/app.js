@@ -7,7 +7,7 @@
 (function () {
   "use strict";
 
-  var LANES = ["rebench", "pro-hard51"];
+  var LANES = ["rebench", "pro-hard51", "slopcodebench"];
   var app = document.getElementById("app");
   var hero = document.getElementById("hero");
   var data = null;
@@ -68,6 +68,27 @@
 
   function passText(arm) { return arm.pass == null ? "—" : pct(arm.pass) + " @" + arm.runs.length; }
 
+  // The columns after the rate, for a lane that names none of its own.
+  var COLUMNS = [
+    { label: "pass@k", key: "pass", format: "pass" },
+    { label: "Cost / run", key: "cost", format: "money" },
+    { label: "Agent time / run", short: "Time / run", key: "hours", format: "hours" },
+    { label: "Tokens / trial", key: "tokens", format: "tokens" },
+    { label: "Timed out", key: "timedOut", format: "count" }
+  ];
+  var FORMATS = {
+    pass: function (v, arm) { return passText(arm); },
+    money: money,
+    hours: hours,
+    tokens: tokens,
+    count: String,
+    pct: function (v) { return v == null ? "—" : pct(v); },
+    score: function (v) { return v == null ? "—" : v.toFixed(2); }
+  };
+  function columns(lane) { return lane.columns || COLUMNS; }
+  function cell(col, arm) { return FORMATS[col.format](arm[col.key], arm); }
+  function rateLabel(lane) { return lane.rateLabel || "Resolved rate"; }
+
   function chips(arm, arms) {
     var out = [];
     if (arm.harness !== usual(arms, "harness")) out.push(el("span", { class: "chip chip-accent", text: arm.harness, title: arm.harnessDetail || arm.harness }));
@@ -77,12 +98,9 @@
 
   function drawHero(lane) {
     var runs = lane.arms.reduce(function (n, a) { return n + a.runs.length; }, 0);
-    var facts = [
-      lane.tasks + " tasks",
-      lane.arms.length + " arms",
-      (runs * lane.tasks).toLocaleString("en-AU") + " graded trials",
-      "updated " + date(data.updated)
-    ];
+    var arms = lane.arms.length + " arms";
+    var facts = (lane.facts ? lane.facts.concat([arms]) : [lane.tasks + " tasks", arms, (runs * lane.tasks).toLocaleString("en-AU") + " graded trials"])
+      .concat(["updated " + date(data.updated)]);
     hero.replaceChildren(
       el("p", { class: "eyebrow" }, ["Lane ", el("span", { class: "mono", text: lane.title })]),
       el("h1", { id: "lane-title", text: lane.tab || lane.title }),
@@ -101,21 +119,19 @@
           el("span", { class: "arm-line" }, [el("span", { class: "arm-name", text: arm.name })].concat(chips(arm, arms))),
           el("span", { class: "arm-sub", text: agentName(arm) + " · " + arm.model })
         ])]),
-        el("td", {}, [el("div", { class: "rate-cell" }, [el("span", { class: "rate-text", text: pct(arm.rate), title: rateText(arm) }), track(arm)])]),
-        el("td", { class: "num", text: passText(arm) }),
-        el("td", { class: "num", text: money(arm.cost) }),
-        el("td", { class: "num", text: hours(arm.hours) }),
-        el("td", { class: "num", text: tokens(arm.tokens) }),
-        el("td", { class: "num" + (arm.timedOut ? "" : " faint"), text: String(arm.timedOut) })
-      ]);
+        el("td", {}, [el("div", { class: "rate-cell" }, [el("span", { class: "rate-text", text: pct(arm.rate), title: rateText(arm) }), track(arm)])])
+      ].concat(columns(lane).map(function (col) {
+        // A count of nothing is faint, so the trials that did time out stand out.
+        return el("td", { class: "num" + (col.format === "count" && !arm[col.key] ? " faint" : ""), text: cell(col, arm) });
+      })));
     });
-    var heads = ["#", "Arm", "Resolved rate", "pass@k", "Cost / run", "Agent time / run", "Tokens / trial", "Timed out"];
-    var thead = el("tr", {}, heads.map(function (h, i) {
-      if (h !== "Resolved rate") return el("th", { scope: "col", class: i >= 3 ? "num" : "", text: h });
-      return el("th", { scope: "col", class: "rate-head" }, [el("span", { text: h }), el("div", { class: "axis-labels", "aria-hidden": "true" }, lane.axis.labels.map(function (t) { return el("span", { text: t }); }))]);
-    }));
+    var thead = el("tr", {}, [
+      el("th", { scope: "col", text: "#" }),
+      el("th", { scope: "col", text: "Arm" }),
+      el("th", { scope: "col", class: "rate-head" }, [el("span", { text: rateLabel(lane) }), el("div", { class: "axis-labels", "aria-hidden": "true" }, lane.axis.labels.map(function (t) { return el("span", { text: t }); }))])
+    ].concat(columns(lane).map(function (col) { return el("th", { scope: "col", class: "num", text: col.label }); })));
 
-    var cards = el("ol", { class: "cards", "aria-label": "Arms ranked by resolved rate" }, arms.map(function (arm, i) {
+    var cards = el("ol", { class: "cards", "aria-label": "Arms ranked by " + rateLabel(lane).toLowerCase() }, arms.map(function (arm, i) {
       var selected = arm.name === picked;
       return el("li", {}, [el("button", { type: "button", class: "acard" + (selected ? " selected" : ""), "data-arm": arm.name, "aria-pressed": String(selected), on: { click: function () { pick(arm.name); } } }, [
         el("span", { class: "acard-top" }, [
@@ -124,15 +140,15 @@
           el("span", { class: "big", text: pct(arm.rate), title: rateText(arm) })
         ]),
         track(arm),
-        el("span", { class: "acard-facts" }, [["pass@k", passText(arm)], ["Cost / run", money(arm.cost)], ["Time / run", hours(arm.hours)], ["Tokens / trial", tokens(arm.tokens)], ["Timed out", String(arm.timedOut)]].map(function (f) {
-          return el("span", {}, [el("span", { class: "k", text: f[0] }), el("span", { class: "v", text: f[1] })]);
+        el("span", { class: "acard-facts" }, columns(lane).map(function (col) {
+          return el("span", {}, [el("span", { class: "k", text: col.short || col.label }), el("span", { class: "v", text: cell(col, arm) })]);
         }))
       ])]);
     }));
 
     return el("section", { class: "card board", "aria-labelledby": "rank-title" }, [
       el("div", { class: "card-head" }, [
-        el("h2", { id: "rank-title", text: "Ranked by resolved rate" }),
+        el("h2", { id: "rank-title", text: "Ranked by " + rateLabel(lane).toLowerCase() }),
         el("p", { class: "legend" }, [
           el("span", { class: "nowrap" }, [el("span", { class: "key-dot", "aria-hidden": "true" }), " rate"]),
           el("span", { class: "nowrap" }, [el("span", { class: "key-bar", "aria-hidden": "true" }), " 95% interval."]),
@@ -154,7 +170,7 @@
         el("p", { class: "small muted" }, [el("span", { class: "mono", text: arm.name }), " · " + meta.filter(Boolean).join(" · ")])
       ]),
       arm.takeaways && arm.takeaways.length ? el("ol", { class: "take" }, arm.takeaways.map(function (t) { return el("li", { text: t }); })) : null,
-      el("a", { class: "go", href: "#" + current.title + "/" + arm.name }, ["See the full insights", el("span", { class: "arrow", "aria-hidden": "true", text: "→" })])
+      current.insights === false ? null : el("a", { class: "go", href: "#" + current.title + "/" + arm.name }, ["See the full insights", el("span", { class: "arrow", "aria-hidden": "true", text: "→" })])
     ])]);
   }
 
@@ -176,7 +192,7 @@
         [el("span", { class: "dot", "aria-hidden": "true" }), el("span", { class: "label", text: arm.name })]);
     });
     return el("section", { class: "card", "aria-labelledby": "cost-title" }, [el("div", { class: "card-body" }, [
-      el("div", {}, [el("h2", { id: "cost-title", text: "Resolved rate against cost" }), el("p", { class: "small muted", text: "Cost per run. Up and to the left is better; select a dot to see that arm." })]),
+      el("div", {}, [el("h2", { id: "cost-title", text: rateLabel(lane) + " against cost" }), el("p", { class: "small muted", text: "Cost per run. Up and to the left is better; select a dot to see that arm." })]),
       el("div", { class: "scatter" }, [
         el("div", { class: "y", "aria-hidden": "true" }, s.yLabels.map(function (t) { return el("span", { text: t }); })),
         el("div", { class: "plot-wrap" }, [el("div", { class: "plot" }, points), el("div", { class: "x", "aria-hidden": "true" }, s.xTicks.map(function (t) { return el("span", { text: "$" + t, style: "left: " + (t / s.maxCost) * 100 + "%" }); }))])
@@ -213,10 +229,10 @@
     var tied = lane.arms.some(function (a) { return a !== arm && a.rate === arm.rate; });
     var facts = [
       (tied ? "Joint #" : "#") + rank + " of " + lane.arms.length,
-      pct(arm.rate) + (arm.margin != null ? " ±" + Math.round(arm.margin * 100) : "") + " resolved",
-      "pass@k " + passText(arm),
+      pct(arm.rate) + (arm.margin != null ? " ±" + Math.round(arm.margin * 100) : "") + " " + (lane.rateWord || "resolved"),
+      arm.pass == null ? null : "pass@k " + passText(arm),
       money(arm.cost) + " a run"
-    ];
+    ].filter(Boolean);
     hero.replaceChildren(
       el("a", { class: "back", href: "#" + lane.title }, [el("span", { "aria-hidden": "true", text: "← " }), "All arms on " + (lane.tab || lane.title)]),
       el("p", { class: "eyebrow", text: "Insights" }),
@@ -314,7 +330,8 @@
   function route() {
     var parts = location.hash.slice(1).split("/");
     var lane = LANES.indexOf(parts[0]) >= 0 && data[parts[0]] ? parts[0] : LANES[0];
-    var arm = parts.length === 2 ? data[lane].arms.filter(function (a) { return a.name === parts[1]; })[0] : null;
+    // A lane without insights has no arm pages, so a link to one draws the lane.
+    var arm = parts.length === 2 && data[lane].insights !== false ? data[lane].arms.filter(function (a) { return a.name === parts[1]; })[0] : null;
     return { lane: lane, arm: arm || null };
   }
 
@@ -340,6 +357,7 @@
     // A definition shows only on a lane that has something it defines.
     var reviewed = current.arms.some(function (a) { return /^Peer review/.test(a.harness); });
     document.querySelectorAll("[data-when=peer-review]").forEach(function (d) { d.hidden = !reviewed; });
+    document.querySelectorAll("[data-lanes]").forEach(function (d) { d.hidden = d.dataset.lanes.split(" ").indexOf(at.lane) < 0; });
     if (at.arm) {
       var arm = at.arm;
       picked = arm.name;
