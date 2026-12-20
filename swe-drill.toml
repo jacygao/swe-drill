@@ -65,5 +65,10 @@ agent = "swe_drill.agents.claude_code:ClaudeCode"
 model = "claude-opus-5-5"
 kwargs = { version = "2.1.311", reasoning_effort = "high" }
 
+[arms."pi-gpt-6.1-sol"]
+agent = "swe_drill.agents.pi:Pi"
+model = "gpt-6.1-sol"
+kwargs = { version = "1.10.0", reasoning_effort = "high" }
+
 [lanes.atlas-rf.judge]
 model = "gemini-4-argon"

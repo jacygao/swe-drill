@@ -416,7 +416,7 @@ def agent_class(import_path: str, path: Path, arm: str) -> type[Adapter]:
             f"{path}: [arms.{arm}] agent = {import_path!r} is not an agent built on "
             "swe_drill.agents.Adapter, and only such an agent leaves the patch its trial is "
             "graded by; use swe_drill.agents.copilot_cli:CopilotCli, swe_drill.agents.hve:CopilotCliHve,"
-            " swe_drill.agents.squiz:CopilotCliSquiz or swe_drill.agents.claude_code:ClaudeCode"
+            " swe_drill.agents.squiz:CopilotCliSquiz, swe_drill.agents.claude_code:ClaudeCode or swe_drill.agents.pi:Pi"
         )
     return found
 
