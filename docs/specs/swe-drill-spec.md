@@ -324,10 +324,11 @@ workspace paths that hold its own state in `OWNED_PATHS`.
 | `swe_drill.agents.hve:CopilotCliHve` | as `CopilotCli`, and `hve_core_commit`, a full 40-digit commit, required | as `CopilotCli` | as `CopilotCli` |
 | `swe_drill.agents.squiz:CopilotCliSquiz` | as `CopilotCli`, and `squiz_version`, an exact version no earlier than `0.3.3`, required; `reviewer_model`, a Copilot model; `reviewer_effort`, one of `off`, `minimal`, `low`, `medium`, `high`, `xhigh` and `max` | as `CopilotCli` | as `CopilotCli` |
 | `swe_drill.agents.claude_code:ClaudeCode` | an Anthropic model, by the name Claude Code's `--model` takes, such as `claude-sonnet-5-5`, required; `version`, required; `reasoning_effort` | `api.anthropic.com` | `CLAUDE_CODE_OAUTH_TOKEN`, the token `claude setup-token` makes, on the owner's Claude subscription |
+| `swe_drill.agents.pi:Pi` | a Copilot model, by the name Copilot's API takes, such as `gpt-6.1-sol`, required; `version`, an exact version, required; `reasoning_effort` | `api.enterprise.githubcopilot.com` | `COPILOT_GITHUB_TOKEN`, on the owner's Copilot license |
 
 An agent's commands in the agent phase get its credential from the `.env`
 beside `swe-drill.toml`, and no other: none from Harbor's environment, never
-`GH_TOKEN` or `GITHUB_TOKEN` for a Copilot CLI agent, and never
+`GH_TOKEN` or `GITHUB_TOKEN` for a Copilot CLI or Pi agent, and never
 `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN` or `ANTHROPIC_BASE_URL` for Claude
 Code. An arm fails before a sandbox starts when `.env` does not set its
 credential, or when its model names a provider, as `anthropic/<model>` does.
@@ -337,7 +338,8 @@ effort, with every permission granted and without its web tools, since the
 agent phase's network is an allowlist. Copilot CLI also runs without its
 built-in MCP servers, never asks the user, updates itself or sends telemetry,
 and removes its token from the environment of every shell and MCP server it
-starts, so the agent's commands never have it. With model `fusion`, Copilot
+starts, so the agent's commands never have it. Pi removes its token from
+the shells it starts in the same way. With model `fusion`, Copilot
 picks the model and effort for each task, `fusion_tier` sets its tier, and
 Copilot CLI refuses `reasoning_effort`.
 
@@ -987,6 +989,7 @@ src/swe_drill/
     __init__.py     Adapter, the contract every agent class keeps
     copilot_cli.py  CopilotCli, its install from npm, and reading its sessions' usage
     claude_code.py  ClaudeCode
+    pi.py           Pi
     hve.py          CopilotCliHve
     squiz.py        CopilotCliSquiz
   sandbox.py        commands in the sandbox, and stopping what they started
